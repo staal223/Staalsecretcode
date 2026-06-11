@@ -4,7 +4,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { getState, save, logActivity } from "./src/store.js";
+import { getState, save, logActivity, nextId } from "./src/store.js";
 import { AGENTS } from "./src/agents.js";
 import { runAgent } from "./src/orchestrator.js";
 import { refreshPendingCreatives } from "./src/tools.js";
@@ -154,6 +154,82 @@ app.post("/api/autopilot", (req, res) => {
   save();
   logActivity("system", `Autopilot ${s.autopilot.enabled ? "slaaet til" : "slaaet fra"}`);
   res.json(s.autopilot);
+});
+
+// --- Webshoppen -------------------------------------------------------------
+
+app.get("/shop", (_req, res) => res.sendFile(path.join(__dirname, "public", "shop.html")));
+
+// Udgivne produkter til butikken (har produktside og er ikke draebt).
+// Faerdige Higgsfield-billeder fra produktets kampagner bruges som produktfotos.
+app.get("/api/shop/products", (_req, res) => {
+  const s = getState();
+  const published = s.products
+    .filter((p) => p.page && p.status !== "killed")
+    .map((p) => {
+      const images = s.campaigns
+        .filter((c) => c.product_id === p.id)
+        .flatMap((c) => c.creatives)
+        .filter((cr) => cr.type === "billede" && cr.urls?.length)
+        .map((cr) => cr.urls[0]);
+      return {
+        id: p.id,
+        name: p.name,
+        niche: p.niche,
+        price: p.sale_price,
+        page: p.page,
+        images,
+      };
+    });
+  res.json(published);
+});
+
+// Checkout: opret ordre, opdater KPI'er og laeg en fulfilment-opgave til ejeren
+app.post("/api/orders", (req, res) => {
+  const s = getState();
+  const { items, customer, payment_method } = req.body || {};
+  if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: "Kurven er tom" });
+  if (!customer?.name || !customer?.email || !customer?.address) {
+    return res.status(400).json({ error: "Navn, e-mail og adresse er paakraevet" });
+  }
+
+  const orderItems = [];
+  let total = 0;
+  let cogs = 0;
+  for (const item of items) {
+    const p = s.products.find((x) => x.id === item.product_id && x.page && x.status !== "killed");
+    if (!p) return res.status(400).json({ error: `Produkt ${item.product_id} kan ikke koebes` });
+    const qty = Math.max(1, Math.min(20, parseInt(item.qty, 10) || 1));
+    orderItems.push({ product_id: p.id, name: p.name, qty, price: p.sale_price });
+    total += p.sale_price * qty;
+    cogs += p.supplier_price * qty;
+  }
+
+  const order = {
+    id: nextId(s.orders),
+    items: orderItems,
+    total,
+    customer: { name: customer.name, email: customer.email, address: customer.address },
+    payment_method: payment_method === "mobilepay" ? "mobilepay" : "kort",
+    status: "ny",
+    test_mode: true,
+    at: new Date().toISOString(),
+  };
+  s.orders.push(order);
+  s.kpis.revenue += total;
+  s.kpis.orders += 1;
+  s.kpis.profit += total - cogs;
+  s.tasks.push({
+    id: nextId(s.tasks),
+    title: `Fulfil ordre #${order.id}: ${orderItems.map((i) => `${i.qty}x ${i.name}`).join(", ")} til ${customer.name}`,
+    assignee: "ejer",
+    priority: "hoej",
+    done: false,
+    createdAt: order.at,
+  });
+  save();
+  logActivity("shop", `Ny ordre #${order.id}: ${total} DKK fra ${customer.name} (${order.payment_method}, test)`);
+  res.json({ ok: true, order_id: order.id, total });
 });
 
 // Poll ventende Higgsfield-jobs og gem faerdige media-URL'er

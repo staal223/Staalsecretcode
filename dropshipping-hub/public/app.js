@@ -11,6 +11,7 @@ async function loadState() {
   renderKpis(state.kpis);
   renderAgents(state.agents);
   renderTasks(state.tasks);
+  renderOrders(state.orders);
   renderBrain(state.memory);
   renderReports(state.reports);
   renderProducts(state.products);
@@ -83,6 +84,19 @@ function renderTasks(tasks) {
           `<li class="${t.done ? "done" : ""}">${esc(t.title)}<span class="meta">→ ${t.assignee} · ${t.priority}</span></li>`
       )
       .join("") || `<li class="muted">Ingen opgaver endnu</li>`;
+}
+
+function renderOrders(orders) {
+  $("order-list").innerHTML =
+    (orders || [])
+      .slice()
+      .reverse()
+      .slice(0, 25)
+      .map(
+        (o) =>
+          `<li>#${o.id} ${esc(o.customer?.name ?? "?")} · ${kr(o.total)}<span class="badge badge-ordre-${o.status}">${o.status}</span><span class="meta">${o.items.map((i) => `${i.qty}× ${esc(i.name)}`).join(", ")} · ${o.payment_method} · ${dt(o.at)}</span></li>`
+      )
+      .join("") || `<li class="muted">Ingen ordrer endnu – åbn butikken og test checkout</li>`;
 }
 
 function renderBrain(memory) {

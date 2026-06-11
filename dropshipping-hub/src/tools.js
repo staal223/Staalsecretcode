@@ -117,6 +117,45 @@ export const toolSchemas = [
     },
   },
   {
+    name: "generate_product_page",
+    description:
+      "Skriv og udgiv produktsiden i webshoppen for et produkt. Skriv alt indhold paa dansk: " +
+      "salgsstaerk titel, beskrivelse der maler billedet af produktet i brug, konkrete USP'er og en FAQ der fjerner koebs-tvivl. " +
+      "Produktet bliver synligt i butikken naar siden er gemt (og status ikke er killed).",
+    input_schema: {
+      type: "object",
+      properties: {
+        product_id: { type: "integer" },
+        title: { type: "string", description: "Salgsstaerk titel til produktsiden" },
+        description: { type: "string", description: "2-4 afsnit produktbeskrivelse paa dansk" },
+        usps: { type: "array", items: { type: "string" }, description: "3-5 konkrete salgsargumenter" },
+        faq: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { q: { type: "string" }, a: { type: "string" } },
+            required: ["q", "a"],
+          },
+          description: "2-4 spoergsmaal/svar der fjerner koebs-tvivl",
+        },
+      },
+      required: ["product_id", "title", "description", "usps", "faq"],
+    },
+  },
+  {
+    name: "update_order_status",
+    description: "Opdater status paa en kundeordre: ny, behandles, sendt, leveret eller refunderet.",
+    input_schema: {
+      type: "object",
+      properties: {
+        order_id: { type: "integer" },
+        status: { type: "string", enum: ["ny", "behandles", "sendt", "leveret", "refunderet"] },
+        note: { type: "string", description: "Valgfri note, fx track & trace eller aarsag" },
+      },
+      required: ["order_id", "status"],
+    },
+  },
+  {
     name: "create_task",
     description: "Opret en opgave til en agent eller ejeren, saa intet bliver glemt.",
     input_schema: {
@@ -323,6 +362,23 @@ export async function executeTool(agentKey, name, input) {
         save();
       }
       return job;
+    }
+    case "generate_product_page": {
+      const p = s.products.find((x) => x.id === input.product_id);
+      if (!p) return { ok: false, error: `Produkt ${input.product_id} findes ikke` };
+      p.page = { title: input.title, description: input.description, usps: input.usps, faq: input.faq };
+      save();
+      logActivity(agentKey, `Produktside udgivet: ${p.name}`);
+      return { ok: true, shop_url: `/shop#/produkt/${p.id}` };
+    }
+    case "update_order_status": {
+      const o = s.orders.find((x) => x.id === input.order_id);
+      if (!o) return { ok: false, error: `Ordre ${input.order_id} findes ikke` };
+      o.status = input.status;
+      if (input.note) o.note = input.note;
+      save();
+      logActivity(agentKey, `Ordre #${o.id} -> ${input.status}${input.note ? ` (${input.note})` : ""}`);
+      return { ok: true };
     }
     case "create_task": {
       const task = {

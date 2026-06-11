@@ -25,6 +25,10 @@ function businessContext() {
     .filter((t) => !t.done)
     .map((t) => `#${t.id} [${t.priority}] ${t.title} -> ${t.assignee}`)
     .join("\n") || "(ingen aabne)";
+  const orders = s.orders
+    .slice(-10)
+    .map((o) => `#${o.id} ${o.customer?.name ?? "?"} - ${o.total} DKK [${o.status}] (${o.items.map((i) => `${i.qty}x ${i.name}`).join(", ")})`)
+    .join("\n") || "(ingen endnu)";
   const lessons = s.memory.lessons
     .slice(-15)
     .map((l) => `- (${l.category}) ${l.lesson}`)
@@ -45,6 +49,9 @@ ${products}
 
 KAMPAGNER:
 ${campaigns}
+
+SENESTE ORDRER:
+${orders}
 
 AABNE OPGAVER:
 ${tasks}

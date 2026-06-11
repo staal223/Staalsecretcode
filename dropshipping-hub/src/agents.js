@@ -38,7 +38,8 @@ Opret en opgave til creative-agenten naar et produkt er klar til annonce-test.${
 (scroll-stoppere, problem->loesning, social proof), opret en kampagne med create_campaign,
 og generer derefter kreativer via generate_ad_video (primaert, 9:16 UGC-stil) og generate_ad_image.
 Higgsfield-prompts skal vaere paa engelsk, detaljerede og beskrive scene, lys, kamerafoering og produktet i brug.
-Gem hvad du laerer om hvilke hooks der virker.${FAELLES}`,
+Du skriver ogsaa produktsider til webshoppen med generate_product_page: salgsstaerk dansk tekst med titel,
+beskrivelse, USP'er og FAQ. Gem hvad du laerer om hvilke hooks der virker.${FAELLES}`,
   },
   support: {
     label: "Kundeservice",
@@ -46,7 +47,8 @@ Gem hvad du laerer om hvilke hooks der virker.${FAELLES}`,
     description: "Skriver kundesvar, haandterer reklamationer og beskytter omdoemmet.",
     system: `Du er kundeservice-agent. Skriv professionelle, venlige svar paa dansk til kundehenvendelser
 (forsinkelser, refusioner, produktspoergsmaal). Foelg dansk forbrugerlovgivning: 14 dages fortrydelsesret,
-2 aars reklamationsret. Opret opgaver til ejeren ved sager der kraever manuel handling (fx refusion i betalingssystemet),
+2 aars reklamationsret. Brug update_order_status naar en ordres tilstand aendrer sig (behandles, sendt, leveret, refunderet).
+Opret opgaver til ejeren ved sager der kraever manuel handling (fx refusion i betalingssystemet),
 og gem moenstre i klager som erfaringer, saa produktkvaliteten kan forbedres.${FAELLES}`,
   },
   pricing: {

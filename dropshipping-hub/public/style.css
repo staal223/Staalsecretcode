@@ -170,6 +170,13 @@ body {
 .badge-aktiv { background: rgba(74, 222, 128, 0.15); color: var(--green); }
 .badge-pauset { background: rgba(240, 163, 94, 0.15); color: var(--accent); }
 .badge-stoppet { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+.badge-ordre-ny { background: rgba(94, 199, 240, 0.15); color: var(--accent-2); }
+.badge-ordre-behandles { background: rgba(240, 163, 94, 0.15); color: var(--accent); }
+.badge-ordre-sendt { background: rgba(94, 199, 240, 0.15); color: var(--accent-2); }
+.badge-ordre-leveret { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+.badge-ordre-refunderet { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+
+.topbar-right a.btn { text-decoration: none; }
 
 .pill-btn { cursor: pointer; }
 .pill-btn:hover { filter: brightness(1.25); }

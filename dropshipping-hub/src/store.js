@@ -8,11 +8,14 @@ import { fileURLToPath } from "node:url";
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
 const STORE_FILE = path.join(DATA_DIR, "store.json");
 
+const SEED_FILE = path.join(DATA_DIR, "seed.json");
+
 const defaultState = () => ({
   kpis: { revenue: 0, orders: 0, profit: 0, adSpend: 0 },
   products: [],
   campaigns: [],
   tasks: [],
+  orders: [],
   activity: [],
   reports: [],
   chat: [],
@@ -35,7 +38,20 @@ export function getState() {
     try {
       state = JSON.parse(fs.readFileSync(STORE_FILE, "utf8"));
     } catch {
+      // Foerste start: begynd med seed-data (research-produkter, rapport,
+      // erfaringer og strategi), hvis det findes - ellers tom forretning.
       state = defaultState();
+      try {
+        const seed = JSON.parse(fs.readFileSync(SEED_FILE, "utf8"));
+        Object.assign(state, seed);
+        state.activity.unshift({
+          at: new Date().toISOString(),
+          agent: "system",
+          text: "Forretningen startet med seed-data: 4 research-produkter, rapport og strategi v2",
+        });
+      } catch {
+        // intet seed - fint
+      }
       save();
     }
     // Migration: nye felter paa eksisterende lagre

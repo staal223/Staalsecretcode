@@ -43,6 +43,17 @@ Tryk **"Kør daglig review"** én gang om dagen — så gennemgår CEO'en hele f
 - **📊 Rapporter** — daglige reviews gemmes som læsbare rapporter med historik
 - **Prompt-caching** — agenternes systemprompts caches, så gentagne kørsler er billigere
 
+### 🛒 Webshoppen (Nordliv.dk)
+
+Hub'en serverer nu også selve butikken på **`/shop`** — mobile-first, dansk, med kurv og checkout (kort/MobilePay i testtilstand):
+
+- Produkter bliver synlige i butikken, når de har en produktside (`generate_product_page`-værktøjet — Claude skriver titel, beskrivelse, USP'er og FAQ) og ikke er dræbt
+- Færdige Higgsfield-billeder fra produktets kampagner bruges automatisk som produktfotos
+- Ordrer lander direkte i hub'en: KPI'er og profit opdateres automatisk, og der oprettes en fulfilment-opgave til ejeren
+- Support-agenten kan se ordrerne og opdatere status (`update_order_status`)
+
+**Startpakke:** Første gang serveren starter, indlæses `data/seed.json` — 4 research-baserede testprodukter (GlowPeel Serum, SpinSpice Krydderikarrusel, MandalaGlow Solcellelampe, FaceEase Massagesæt) med færdige produktsider, research-rapporten med kilder og benchmarks, 5 erfaringer og strategi v2 med dræb/skalér-regler.
+
 ## Kom i gang
 
 ```bash
