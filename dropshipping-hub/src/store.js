@@ -1,0 +1,56 @@
+// Persistent JSON-lager for hele forretningen.
+// "memory" er forretningshjernen: strategi + erfaringer som Claude
+// opdaterer over tid, saa forretningen udvikler sig fra dag til dag.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
+const STORE_FILE = path.join(DATA_DIR, "store.json");
+
+const defaultState = () => ({
+  kpis: { revenue: 0, orders: 0, profit: 0, adSpend: 0 },
+  products: [],
+  campaigns: [],
+  tasks: [],
+  activity: [],
+  memory: {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    strategy:
+      "Ny dropshipping-fabrik. Fase 1: find 3-5 produkter med hoej margen og lav konkurrence, " +
+      "test dem med korte video-annoncer, og skaler det der virker. Hold ad spend lavt indtil ROAS > 2.",
+    lessons: [],
+    decisions: [],
+  },
+});
+
+let state = null;
+
+export function getState() {
+  if (!state) {
+    try {
+      state = JSON.parse(fs.readFileSync(STORE_FILE, "utf8"));
+    } catch {
+      state = defaultState();
+      save();
+    }
+  }
+  return state;
+}
+
+export function save() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(STORE_FILE, JSON.stringify(state, null, 2));
+}
+
+export function logActivity(agent, text) {
+  const s = getState();
+  s.activity.unshift({ at: new Date().toISOString(), agent, text });
+  s.activity = s.activity.slice(0, 200);
+  save();
+}
+
+export function nextId(list) {
+  return list.reduce((max, item) => Math.max(max, item.id || 0), 0) + 1;
+}
