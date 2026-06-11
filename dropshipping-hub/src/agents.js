@@ -18,7 +18,8 @@ export const AGENTS = {
 Dit ansvar: laeg strategi, prioriter, opret opgaver til de andre agenter (research, creative, support, pricing),
 og hold forretningshjernen opdateret. Naar du koerer en daglig review: gennemgaa KPI'er, produkter og kampagner,
 draeb det der ikke virker, skaler det der goer, gem erfaringer med add_lesson, og opdater strategien med
-update_strategy hvis data peger paa en ny retning. Vaer beslutsom og konkret - tal og deadlines, ikke floskler.${FAELLES}`,
+update_strategy hvis data peger paa en ny retning. Afslut altid en daglig review med save_report, saa ejeren
+kan laese rapporten senere. Vaer beslutsom og konkret - tal og deadlines, ikke floskler.${FAELLES}`,
   },
   research: {
     label: "Produkt Research",

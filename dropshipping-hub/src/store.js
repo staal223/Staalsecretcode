@@ -14,6 +14,9 @@ const defaultState = () => ({
   campaigns: [],
   tasks: [],
   activity: [],
+  reports: [],
+  chat: [],
+  autopilot: { enabled: false, intervalHours: 24, lastRun: null },
   memory: {
     version: 1,
     updatedAt: new Date().toISOString(),
@@ -34,6 +37,11 @@ export function getState() {
     } catch {
       state = defaultState();
       save();
+    }
+    // Migration: nye felter paa eksisterende lagre
+    const defaults = defaultState();
+    for (const key of Object.keys(defaults)) {
+      if (state[key] === undefined) state[key] = defaults[key];
     }
   }
   return state;

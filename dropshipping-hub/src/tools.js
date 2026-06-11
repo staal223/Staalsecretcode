@@ -50,6 +50,35 @@ export const toolSchemas = [
     },
   },
   {
+    name: "update_campaign_status",
+    description: "Skift status paa en kampagne: kladde, aktiv, pauset eller stoppet.",
+    input_schema: {
+      type: "object",
+      properties: {
+        campaign_id: { type: "integer" },
+        status: { type: "string", enum: ["kladde", "aktiv", "pauset", "stoppet"] },
+        reason: { type: "string", description: "Begrundelse for statusskiftet" },
+      },
+      required: ["campaign_id", "status"],
+    },
+  },
+  {
+    name: "record_campaign_results",
+    description:
+      "Registrer nye resultater for en kampagne siden sidste registrering: annonce-forbrug, omsaetning og ordrer. " +
+      "Tallene akkumuleres paa kampagnen, og de globale KPI'er (inkl. estimeret profit ud fra produktets indkoebspris) opdateres automatisk.",
+    input_schema: {
+      type: "object",
+      properties: {
+        campaign_id: { type: "integer" },
+        spend: { type: "number", description: "Nyt annonce-forbrug i DKK" },
+        revenue: { type: "number", description: "Ny omsaetning i DKK" },
+        orders: { type: "integer", description: "Nye ordrer" },
+      },
+      required: ["campaign_id", "spend", "revenue", "orders"],
+    },
+  },
+  {
     name: "generate_ad_image",
     description:
       "Generer et statisk annonce-billede via Higgsfield. Skriv en detaljeret engelsk billed-prompt med produkt, scene, lys og stil.",
@@ -79,7 +108,8 @@ export const toolSchemas = [
   },
   {
     name: "check_ad_job",
-    description: "Tjek status paa et Higgsfield genererings-job (job_set_id fra generate_ad_image/video).",
+    description:
+      "Tjek status paa et Higgsfield genererings-job (job_set_id fra generate_ad_image/video). Faerdige media-URL'er gemmes automatisk paa kreativet.",
     input_schema: {
       type: "object",
       properties: { job_set_id: { type: "string" } },
@@ -114,7 +144,9 @@ export const toolSchemas = [
   },
   {
     name: "update_kpis",
-    description: "Opdater forretningens KPI'er (kun de felter der aendres). Beloeb i DKK.",
+    description:
+      "Opdater forretningens KPI'er manuelt (kun de felter der aendres). Beloeb i DKK. " +
+      "Brug record_campaign_results i stedet, naar tallene hoerer til en bestemt kampagne.",
     input_schema: {
       type: "object",
       properties: {
@@ -123,6 +155,19 @@ export const toolSchemas = [
         profit: { type: "number", description: "Total profit" },
         adSpend: { type: "number", description: "Totalt annonce-forbrug" },
       },
+    },
+  },
+  {
+    name: "save_report",
+    description:
+      "Gem en rapport til ejeren (fx den daglige review). Skriv i markdown med overskrifter, tal og konkrete beslutninger.",
+    input_schema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "Kort titel, fx 'Daglig review 11/06'" },
+        content: { type: "string", description: "Rapportens indhold i markdown" },
+      },
+      required: ["title", "content"],
     },
   },
   {
@@ -152,6 +197,28 @@ export const toolSchemas = [
     },
   },
 ];
+
+// Find alle http(s)-URL'er i et vilkaarligt formet API-svar (defensivt,
+// da Higgsfields svarform kan variere mellem modeller/versioner).
+function extractUrls(value, found = []) {
+  if (found.length >= 8) return found;
+  if (typeof value === "string") {
+    if (/^https?:\/\//.test(value)) found.push(value);
+  } else if (Array.isArray(value)) {
+    for (const v of value) extractUrls(v, found);
+  } else if (value && typeof value === "object") {
+    for (const v of Object.values(value)) extractUrls(v, found);
+  }
+  return found;
+}
+
+function findCreative(state, jobSetId) {
+  for (const c of state.campaigns) {
+    const creative = c.creatives.find((x) => x.job_set_id === jobSetId);
+    if (creative) return creative;
+  }
+  return null;
+}
 
 export async function executeTool(agentKey, name, input) {
   const s = getState();
@@ -187,6 +254,7 @@ export async function executeTool(agentKey, name, input) {
         hook: input.hook,
         daily_budget: input.daily_budget ?? 100,
         status: "kladde",
+        results: { spend: 0, revenue: 0, orders: 0 },
         creatives: [],
         createdAt: new Date().toISOString(),
       };
@@ -194,6 +262,35 @@ export async function executeTool(agentKey, name, input) {
       save();
       logActivity(agentKey, `Kampagne #${campaign.id} oprettet: ${p.name} paa ${input.platform}`);
       return { ok: true, campaign_id: campaign.id };
+    }
+    case "update_campaign_status": {
+      const c = s.campaigns.find((x) => x.id === input.campaign_id);
+      if (!c) return { ok: false, error: `Kampagne ${input.campaign_id} findes ikke` };
+      c.status = input.status;
+      save();
+      logActivity(agentKey, `Kampagne #${c.id} (${c.product_name}) -> ${input.status}${input.reason ? ` (${input.reason})` : ""}`);
+      return { ok: true };
+    }
+    case "record_campaign_results": {
+      const c = s.campaigns.find((x) => x.id === input.campaign_id);
+      if (!c) return { ok: false, error: `Kampagne ${input.campaign_id} findes ikke` };
+      const p = s.products.find((x) => x.id === c.product_id);
+      c.results = c.results || { spend: 0, revenue: 0, orders: 0 };
+      c.results.spend += input.spend;
+      c.results.revenue += input.revenue;
+      c.results.orders += input.orders;
+      const cogs = (p?.supplier_price ?? 0) * input.orders;
+      s.kpis.revenue += input.revenue;
+      s.kpis.adSpend += input.spend;
+      s.kpis.orders += input.orders;
+      s.kpis.profit += input.revenue - input.spend - cogs;
+      save();
+      const roas = c.results.spend > 0 ? (c.results.revenue / c.results.spend).toFixed(2) : "-";
+      logActivity(
+        agentKey,
+        `Kampagne #${c.id}: +${input.revenue} DKK omsaetning, +${input.spend} DKK forbrug, +${input.orders} ordrer (ROAS ${roas})`
+      );
+      return { ok: true, campaign_results: c.results, roas, kpis: s.kpis };
     }
     case "generate_ad_image":
     case "generate_ad_video": {
@@ -207,6 +304,8 @@ export async function executeTool(agentKey, name, input) {
         type: isVideo ? "video" : "billede",
         prompt: input.prompt,
         job_set_id: job.job_set_id ?? job.id ?? null,
+        status: job.simulated ? "completed" : "pending",
+        urls: [],
         simulated: Boolean(job.simulated),
         createdAt: new Date().toISOString(),
       });
@@ -214,8 +313,17 @@ export async function executeTool(agentKey, name, input) {
       logActivity(agentKey, `Higgsfield ${isVideo ? "video" : "billede"} bestilt til kampagne #${c.id}${job.simulated ? " (simuleret)" : ""}`);
       return { ok: true, ...job };
     }
-    case "check_ad_job":
-      return getJob(input.job_set_id);
+    case "check_ad_job": {
+      const job = await getJob(input.job_set_id);
+      const creative = findCreative(s, input.job_set_id);
+      if (creative) {
+        creative.status = job.status ?? creative.status;
+        const urls = extractUrls(job);
+        if (urls.length) creative.urls = urls;
+        save();
+      }
+      return job;
+    }
     case "create_task": {
       const task = {
         id: nextId(s.tasks),
@@ -244,6 +352,20 @@ export async function executeTool(agentKey, name, input) {
       logActivity(agentKey, `KPI'er opdateret: ${JSON.stringify(input)}`);
       return { ok: true, kpis: s.kpis };
     }
+    case "save_report": {
+      const report = {
+        id: nextId(s.reports),
+        title: input.title,
+        content: input.content,
+        agent: agentKey,
+        at: new Date().toISOString(),
+      };
+      s.reports.unshift(report);
+      s.reports = s.reports.slice(0, 50);
+      save();
+      logActivity(agentKey, `Rapport gemt: ${report.title}`);
+      return { ok: true, report_id: report.id };
+    }
     case "add_lesson": {
       s.memory.lessons.push({ lesson: input.lesson, category: input.category, at: new Date().toISOString() });
       s.memory.updatedAt = new Date().toISOString();
@@ -267,4 +389,26 @@ export async function executeTool(agentKey, name, input) {
     default:
       return { ok: false, error: `Ukendt vaerktoej: ${name}` };
   }
+}
+
+// Poller alle ventende (ikke-simulerede) Higgsfield-jobs og opdaterer kreativerne.
+export async function refreshPendingCreatives() {
+  const s = getState();
+  let updated = 0;
+  for (const c of s.campaigns) {
+    for (const creative of c.creatives) {
+      if (creative.simulated || !creative.job_set_id || creative.status === "completed") continue;
+      try {
+        const job = await getJob(creative.job_set_id);
+        creative.status = job.status ?? creative.status;
+        const urls = extractUrls(job);
+        if (urls.length) creative.urls = urls;
+        updated++;
+      } catch (err) {
+        creative.lastError = String(err.message || err);
+      }
+    }
+  }
+  if (updated) save();
+  return { updated };
 }

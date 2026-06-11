@@ -32,7 +32,16 @@ Forretningshjerne (data/store.json)
 
 Alle agenter får **forretningshjernen** injiceret i deres kontekst: nuværende strategi, de seneste erfaringer, produkter, kampagner og KPI'er. Agenterne gemmer nye erfaringer med `add_lesson` og CEO'en omskriver strategien med `update_strategy`, når data peger på det. Hver strategiændring versioneres med begrundelse, så du kan følge forretningens udvikling.
 
-Tryk **"Kør daglig review"** én gang om dagen — så gennemgår CEO'en hele forretningen, dræber/skalerer og opdaterer hjernen.
+Tryk **"Kør daglig review"** én gang om dagen — så gennemgår CEO'en hele forretningen, dræber/skalerer og opdaterer hjernen. Eller slå **🤖 Autopilot** til, så kører reviewet automatisk hvert døgn, mens serveren er oppe — resultatet lander i aktivitetslog og rapporter.
+
+### Fabrik 2.0-features
+
+- **💬 Chat med forretningen** — flersamtale med CEO'en med hukommelse; den kan bruge alle værktøjer undervejs
+- **🏭 Kør fabrikken** — hele produktrejsen i én kørsel: research finder et produkt → kreativ bygger kampagne + Higgsfield-kreativer → pris-agenten tjekker marginen → CEO'en opsummerer
+- **Kampagne-økonomi** — registrér forbrug/omsætning/ordrer pr. kampagne (`record_campaign_results`); ROAS pr. kampagne og globale KPI'er inkl. estimeret profit beregnes automatisk
+- **Kreativ-galleri** — "↻ Kreativer" poller Higgsfield-jobs og viser links til færdige billeder/videoer
+- **📊 Rapporter** — daglige reviews gemmes som læsbare rapporter med historik
+- **Prompt-caching** — agenternes systemprompts caches, så gentagne kørsler er billigere
 
 ## Kom i gang
 

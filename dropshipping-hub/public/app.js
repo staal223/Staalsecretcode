@@ -1,8 +1,9 @@
 // Dashboard-logik: henter forretningens tilstand, viser den, og
-// streamer agent-koersler live ind i konsollen via SSE-over-fetch.
+// streamer agent-koersler, chat og fabrik live via SSE-over-fetch.
 const $ = (id) => document.getElementById(id);
 const kr = (n) => `${Number(n || 0).toLocaleString("da-DK")} kr`;
 let running = false;
+let autopilotEnabled = false;
 
 async function loadState() {
   const state = await fetch("/api/state").then((r) => r.json());
@@ -11,9 +12,11 @@ async function loadState() {
   renderAgents(state.agents);
   renderTasks(state.tasks);
   renderBrain(state.memory);
+  renderReports(state.reports);
   renderProducts(state.products);
   renderCampaigns(state.campaigns);
   renderActivity(state.activity);
+  renderChatHistory(state.chat);
 }
 
 function renderStatus(state) {
@@ -23,6 +26,10 @@ function renderStatus(state) {
   const h = $("status-higgsfield");
   h.textContent = `Higgsfield: ${state.higgsfield}`;
   h.className = "pill " + (state.higgsfield === "live" ? "pill-ok" : "pill-warn");
+  autopilotEnabled = state.autopilot?.enabled ?? false;
+  const a = $("btn-autopilot");
+  a.textContent = `🤖 Autopilot: ${autopilotEnabled ? "til" : "fra"}`;
+  a.className = "pill pill-btn " + (autopilotEnabled ? "pill-ok" : "pill-dim");
 }
 
 function renderKpis(k) {
@@ -90,6 +97,20 @@ function renderBrain(memory) {
       .join("") || `<li class="muted">Ingen erfaringer endnu – kør agenterne, så lærer forretningen</li>`;
 }
 
+function renderReports(reports) {
+  $("report-list").innerHTML =
+    (reports || [])
+      .slice(0, 20)
+      .map(
+        (r) => `
+        <details class="report">
+          <summary>${esc(r.title)}<span class="meta">${dt(r.at)}</span></summary>
+          <div class="report-body">${esc(r.content)}</div>
+        </details>`
+      )
+      .join("") || `<p class="muted">Ingen rapporter endnu – kør en daglig review</p>`;
+}
+
 function renderProducts(products) {
   $("product-list").innerHTML =
     products
@@ -103,10 +124,22 @@ function renderProducts(products) {
 function renderCampaigns(campaigns) {
   $("campaign-list").innerHTML =
     campaigns
-      .map(
-        (c) =>
-          `<li>${esc(c.product_name)} · ${c.platform}<span class="badge badge-${c.status}">${c.status}</span><span class="meta">${esc(c.hook)} · ${c.creatives.length} kreativer · ${kr(c.daily_budget)}/dag</span></li>`
-      )
+      .map((c) => {
+        const r = c.results || { spend: 0, revenue: 0, orders: 0 };
+        const roas = r.spend > 0 ? (r.revenue / r.spend).toFixed(2) : "–";
+        const creatives = c.creatives
+          .map((cr, i) => {
+            const label = `${cr.type} ${i + 1}${cr.simulated ? " (sim)" : ""}`;
+            return cr.urls?.length
+              ? `<a href="${encodeURI(cr.urls[0])}" target="_blank" rel="noopener">${label} ✓</a>`
+              : `<span class="muted">${label} (${cr.status || "pending"})</span>`;
+          })
+          .join(" · ");
+        return `<li>${esc(c.product_name)} · ${c.platform}<span class="badge badge-${c.status}">${c.status}</span>
+          <span class="meta">${esc(c.hook)}</span>
+          <span class="meta">Forbrug ${kr(r.spend)} · Omsætning ${kr(r.revenue)} · ${r.orders} ordrer · ROAS ${roas}</span>
+          ${creatives ? `<span class="meta">${creatives}</span>` : ""}</li>`;
+      })
       .join("") || `<li class="muted">Ingen kampagner endnu</li>`;
 }
 
@@ -118,81 +151,140 @@ function renderActivity(activity) {
       .join("") || `<li class="muted">Ingen aktivitet endnu</li>`;
 }
 
-// --- Agent-koersel med live streaming -------------------------------------
+function renderChatHistory(chat) {
+  if (running) return; // ikke mens en stream skriver i traaden
+  const thread = $("chat-thread");
+  if (!chat?.length) return;
+  thread.innerHTML = chat
+    .slice(-30)
+    .map((m) => `<div class="bubble bubble-${m.role}">${esc(m.content)}</div>`)
+    .join("");
+  thread.scrollTop = thread.scrollHeight;
+}
 
-async function streamRun(url, body, title) {
+// --- Generisk SSE-stream ----------------------------------------------------
+
+async function streamSSE(url, body, onEvent) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : "{}",
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `HTTP ${res.status}`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop();
+    for (const part of parts) {
+      const line = part.split("\n").find((l) => l.startsWith("data: "));
+      if (line) onEvent(JSON.parse(line.slice(6)));
+    }
+  }
+}
+
+// --- Konsol-koersler (agent + fabrik + daglig review) ------------------------
+
+async function consoleRun(url, body, title) {
   if (running) return;
   running = true;
   const consoleEl = $("console");
   consoleEl.innerHTML = "";
   $("console-title").textContent = title;
-  setStatus("kører…", true);
-  appendLine("evt-start", `▶ ${title}`);
+  setBusy(true);
+  appendConsole("evt-start", `▶ ${title}`);
+  let textNode = null;
 
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `HTTP ${res.status}`);
-    }
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let textNode = null;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const parts = buffer.split("\n\n");
-      buffer = parts.pop();
-      for (const part of parts) {
-        const line = part.split("\n").find((l) => l.startsWith("data: "));
-        if (!line) continue;
-        const evt = JSON.parse(line.slice(6));
-        if (evt.type === "text") {
-          if (!textNode) {
-            textNode = document.createElement("span");
-            consoleEl.appendChild(textNode);
-          }
-          textNode.textContent += evt.text;
-        } else {
-          textNode = null;
-          if (evt.type === "tool") appendLine("evt-tool", `🔧 ${evt.name}(${short(evt.input)})`);
-          if (evt.type === "tool_result") appendLine("evt-result", `   ↳ ${short(evt.result)}`);
-          if (evt.type === "error") appendLine("evt-error", `✖ Fejl: ${evt.error}`);
-          if (evt.type === "done") appendLine("evt-start", `✔ Færdig`);
+    await streamSSE(url, body, (evt) => {
+      if (evt.type === "text") {
+        if (!textNode) {
+          textNode = document.createElement("span");
+          consoleEl.appendChild(textNode);
         }
-        consoleEl.scrollTop = consoleEl.scrollHeight;
+        textNode.textContent += evt.text;
+      } else {
+        textNode = null;
+        if (evt.type === "stage") appendConsole("evt-stage", `\n━━ Trin: ${evt.label} ━━`);
+        if (evt.type === "tool") appendConsole("evt-tool", `🔧 ${evt.name}(${short(evt.input)})`);
+        if (evt.type === "tool_result") appendConsole("evt-result", `   ↳ ${short(evt.result)}`);
+        if (evt.type === "error") appendConsole("evt-error", `✖ Fejl: ${evt.error}`);
+        if (evt.type === "done") appendConsole("evt-start", `✔ Færdig`);
       }
-    }
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    });
   } catch (err) {
-    appendLine("evt-error", `✖ ${err.message}`);
+    appendConsole("evt-error", `✖ ${err.message}`);
   } finally {
     running = false;
-    setStatus("klar", false);
+    setBusy(false);
     loadState();
   }
 }
 
-function appendLine(cls, text) {
+function appendConsole(cls, text) {
   const el = document.createElement("div");
   el.className = cls;
   el.textContent = text;
   $("console").appendChild(el);
 }
 
-function setStatus(text, busy) {
-  $("console-status").textContent = text;
-  $("btn-daily-review").disabled = busy;
-  document.querySelector("#task-form button").disabled = busy;
+// --- Chat --------------------------------------------------------------------
+
+async function sendChat(message) {
+  if (running) return;
+  running = true;
+  setBusy(true);
+  const thread = $("chat-thread");
+  if (thread.querySelector("p.muted")) thread.innerHTML = "";
+
+  const userBubble = document.createElement("div");
+  userBubble.className = "bubble bubble-user";
+  userBubble.textContent = message;
+  thread.appendChild(userBubble);
+
+  const replyBubble = document.createElement("div");
+  replyBubble.className = "bubble bubble-assistant";
+  thread.appendChild(replyBubble);
+  thread.scrollTop = thread.scrollHeight;
+
+  try {
+    await streamSSE("/api/chat", { message }, (evt) => {
+      if (evt.type === "text") {
+        replyBubble.textContent += evt.text;
+      } else if (evt.type === "tool") {
+        const line = document.createElement("div");
+        line.className = "chat-tool";
+        line.textContent = `🔧 ${evt.name}`;
+        thread.insertBefore(line, replyBubble);
+      } else if (evt.type === "error") {
+        replyBubble.textContent += `\n✖ ${evt.error}`;
+      }
+      thread.scrollTop = thread.scrollHeight;
+    });
+  } catch (err) {
+    replyBubble.textContent += `\n✖ ${err.message}`;
+  } finally {
+    running = false;
+    setBusy(false);
+    loadState();
+  }
 }
 
-// --- Hjaelpere --------------------------------------------------------------
+// --- Hjaelpere -----------------------------------------------------------------
+
+function setBusy(busy) {
+  $("console-status").textContent = busy ? "kører…" : "klar";
+  ["btn-daily-review", "btn-factory"].forEach((id) => ($(id).disabled = busy));
+  document.querySelectorAll(".task-form button").forEach((b) => (b.disabled = busy));
+}
 
 function esc(s) {
   const div = document.createElement("div");
@@ -207,7 +299,7 @@ function short(obj) {
   return s.length > 140 ? s.slice(0, 140) + "…" : s;
 }
 
-// --- Events -----------------------------------------------------------------
+// --- Events --------------------------------------------------------------------
 
 $("task-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -216,12 +308,41 @@ $("task-form").addEventListener("submit", (e) => {
   const agent = $("task-agent").value;
   const label = $("task-agent").selectedOptions[0].textContent;
   $("task-input").value = "";
-  streamRun(`/api/agents/${agent}/run`, { task }, label);
+  consoleRun(`/api/agents/${agent}/run`, { task }, label);
+});
+
+$("chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const message = $("chat-input").value.trim();
+  if (!message) return;
+  $("chat-input").value = "";
+  sendChat(message);
 });
 
 $("btn-daily-review").addEventListener("click", () =>
-  streamRun("/api/daily-review", null, "🧠 Daglig review (CEO)")
+  consoleRun("/api/daily-review", null, "🧠 Daglig review (CEO)")
 );
+
+$("btn-factory").addEventListener("click", () => {
+  const niche = prompt("Hvilken niche skal fabrikken arbejde i? (tom = frit valg)", "");
+  if (niche === null) return;
+  consoleRun("/api/factory/run", { niche }, "🏭 Fabrikken: research → kreativ → pris → CEO");
+});
+
+$("btn-autopilot").addEventListener("click", async () => {
+  const r = await fetch("/api/autopilot", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ enabled: !autopilotEnabled }),
+  }).then((x) => x.json());
+  autopilotEnabled = r.enabled;
+  loadState();
+});
+
+$("btn-refresh-creatives").addEventListener("click", async () => {
+  await fetch("/api/creatives/refresh", { method: "POST" });
+  loadState();
+});
 
 loadState();
 setInterval(() => {

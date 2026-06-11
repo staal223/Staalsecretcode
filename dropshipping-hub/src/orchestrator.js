@@ -51,7 +51,7 @@ ${tasks}
 </forretningsdata>`;
 }
 
-export async function runAgent(agentKey, userText, emit) {
+export async function runAgent(agentKey, userText, emit, { history = [] } = {}) {
   const agent = AGENTS[agentKey];
   if (!agent) throw new Error(`Ukendt agent: ${agentKey}`);
 
@@ -62,14 +62,21 @@ export async function runAgent(agentKey, userText, emit) {
     { type: "web_search_20260209", name: "web_search" },
     ...toolSchemas,
   ];
-  const messages = [{ role: "user", content: businessContext() + "\n\nOpgave fra ejeren: " + userText }];
+  // Tidligere chat-ture (ren tekst) foerst; forretningskonteksten injiceres
+  // kun i den aktuelle tur, saa historikken ikke fyldes med foraeldede tal.
+  const messages = [
+    ...history.map((m) => ({ role: m.role, content: m.content })),
+    { role: "user", content: businessContext() + "\n\nBesked fra ejeren: " + userText },
+  ];
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
     const stream = client.messages.stream({
       model: MODEL,
       max_tokens: 64000,
       thinking: { type: "adaptive" },
-      system: agent.system,
+      // Systemprompten er statisk pr. agent - cache den, saa gentagne
+      // runder og koersler kun betaler fuld pris foerste gang.
+      system: [{ type: "text", text: agent.system, cache_control: { type: "ephemeral" } }],
       tools,
       messages,
     });
