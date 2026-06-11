@@ -54,6 +54,14 @@ Hub'en serverer nu også selve butikken på **`/shop`** — mobile-first, dansk,
 
 **Startpakke:** Første gang serveren starter, indlæses `data/seed.json` — 4 research-baserede testprodukter (GlowPeel Serum, SpinSpice Krydderikarrusel, MandalaGlow Solcellelampe, FaceEase Massagesæt) med færdige produktsider, research-rapporten med kilder og benchmarks, 5 erfaringer og strategi v2 med dræb/skalér-regler.
 
+### 📱 iPhone-appen
+
+Hele hub'en findes også som iPhone-app på **`/app`** — bygget som en rigtig iOS-app (PWA): tab-bar i bunden, store sidetitler, safe areas, app-ikon og offline-skal via service worker.
+
+**Installér på din iPhone:** Åbn `http://<server-adresse>/app` i Safari → tryk **Del** → **Føj til hjemmeskærm**. Appen åbner derefter i fuld skærm med eget ikon, helt som en app fra App Store.
+
+Faner: **Hjem** (KPI'er, daglig review, fabrik, autopilot, aktivitet) · **Chat** (CEO med hukommelse) · **Agenter** (kør agenter med live-konsol) · **Butik** (ordrer, produkter, kampagner + link til webshoppen) · **Hjerne** (strategi, erfaringer, rapporter).
+
 ## Kom i gang
 
 ```bash
