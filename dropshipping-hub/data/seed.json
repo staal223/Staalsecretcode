@@ -1,0 +1,137 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "GlowPeel Eksfolierende Serum",
+      "niche": "Hudpleje & velvære",
+      "supplier_price": 30,
+      "sale_price": 179,
+      "status": "testing",
+      "rationale": "Peeling-serum er blandt 2026's mest omtalte hudplejeprodukter med 81-85% bruttomargen (indkøb 4-5 USD, salg 20-30 USD). Beauty/personlig pleje står for over 42% af TikTok Shops GMV i flere markeder, og 'synlig effekt på video' gør produktet perfekt til UGC-annoncer.",
+      "createdAt": "2026-06-11T22:00:00.000Z",
+      "page": {
+        "title": "GlowPeel™ Eksfolierende Serum – synligt glattere hud på 60 sekunder",
+        "description": "GlowPeel er det virale peeling-serum, der ruller døde hudceller af, mens du ser på. Massér få dråber ind i tør hud, og se hvordan serummet løfter urenheder og gamle hudceller væk – tilbage står en blødere, mere ensartet og strålende hud. Med skånsom frugtsyre og fugtgivende aloe passer GlowPeel til alle hudtyper, også sensitiv hud. Brug det 1-2 gange om ugen som en mini-spa derhjemme.",
+        "usps": [
+          "Synlig effekt med det samme – se de døde hudceller forsvinde",
+          "Skånsom formula med frugtsyre og aloe vera",
+          "Til alle hudtyper – også sensitiv hud",
+          "60 sekunder, 2 gange om ugen – nemmere bliver det ikke"
+        ],
+        "faq": [
+          { "q": "Hvor ofte skal jeg bruge serummet?", "a": "1-2 gange om ugen på tør, ren hud. Mere er ikke nødvendigt." },
+          { "q": "Kan det bruges til sensitiv hud?", "a": "Ja, formlen er skånsom – men test altid først på et lille område." },
+          { "q": "Hvor lang tid holder en flaske?", "a": "Ved normal brug ca. 2-3 måneder." }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "SpinSpice Krydderikarrusel",
+      "niche": "Hjem & organisering",
+      "supplier_price": 45,
+      "sale_price": 199,
+      "status": "testing",
+      "rationale": "Hjemme-organisering er en af de stærkeste kategorier på 'organisations-TikTok'. SpinSpice-typen (360° roterende krydderihylde) er udpeget som vinderprodukt 2026: løser et universelt problem, høj demonstrationsværdi på video, prispunkt i det globalt bedst konverterende bånd (15-30 EUR).",
+      "createdAt": "2026-06-11T22:00:00.000Z",
+      "page": {
+        "title": "SpinSpice™ Krydderikarrusel – styr på krydderierne med ét snurr",
+        "description": "Glem rodede krydderiskabe, hvor spidskommen altid gemmer sig bagerst. SpinSpice roterer 360°, så alle dine krydderier står synligt og griberklart – på halvdelen af pladsen. Karrusellen samles på under et minut, står stabilt på bordplade eller i skab, og det rustfri design tåler køkkenets damp og stænk. Perfekt til små køkkener og til dig, der elsker system i tingene.",
+        "usps": [
+          "360° rotation – find ethvert krydderi på 2 sekunder",
+          "Halverer pladsforbruget i skabet",
+          "Rustfrit, stabilt design der tåler køkkenliv",
+          "Samles uden værktøj på under 1 minut"
+        ],
+        "faq": [
+          { "q": "Hvor mange glas er der plads til?", "a": "Op til 20 standard krydderiglas fordelt på to etager." },
+          { "q": "Passer den i et almindeligt køkkenskab?", "a": "Ja, højden er 27 cm og passer i standard overskabe." },
+          { "q": "Følger der krydderiglas med?", "a": "Nej, karrusellen passer til de glas du allerede har." }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "MandalaGlow Solcellelampe",
+      "niche": "Have & udeliv (sæson)",
+      "supplier_price": 35,
+      "sale_price": 169,
+      "status": "testing",
+      "rationale": "Udpeget som ét af juni 2026's vinderprodukter med stort engagement-spike pga. sæson (sommer/havesæson i Nordeuropa). Visuelt slående lysmønster = stærkt video-hook. Lav indkøbspris og let forsendelse giver solid margen i 15-30 EUR-båndet.",
+      "createdAt": "2026-06-11T22:00:00.000Z",
+      "page": {
+        "title": "MandalaGlow™ Solcellelampe – magisk lysmønster i haven, helt uden ledning",
+        "description": "Når mørket falder på, tænder MandalaGlow automatisk og tegner et hypnotiserende mandala-mønster af lys hen over terrassen, bedet eller indkørslen. Lampen lader op med solenergi om dagen og lyser op til 8 timer om natten – uden ledninger, uden strømregning. Vandtæt (IP65) og bygget til dansk sommervejr. Sæt den i jorden, og lad haven stjæle billedet til næste havefest.",
+        "usps": [
+          "Unikt mandala-lysmønster – havens blikfang efter mørkets frembrud",
+          "100% soldrevet – ingen ledninger eller strømregning",
+          "Tænder og slukker automatisk",
+          "Vandtæt IP65 – tåler regn og blæst"
+        ],
+        "faq": [
+          { "q": "Hvor længe lyser den på en opladning?", "a": "Op til 8 timer efter en solrig dag." },
+          { "q": "Virker den i dansk sommervejr?", "a": "Ja, den er IP65-vandtæt og lader selv på overskyede dage – dog med kortere lysetid." },
+          { "q": "Skal den samles?", "a": "Kun spyddet skal klikkes på – det tager under et minut." }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "FaceEase Ansigtsmassage-sæt",
+      "niche": "Hudpleje & velvære",
+      "supplier_price": 40,
+      "sale_price": 189,
+      "status": "testing",
+      "rationale": "FaceEase-typen (massage/rest kit) er på juni 2026's vinderliste. Wellness & personlig pleje er årets stærkeste kategori, og 'selvforkælelse man kan filme' performer i UGC-annoncer. God margen (ca. 4,7x markup) og lav fragtvægt.",
+      "createdAt": "2026-06-11T22:00:00.000Z",
+      "page": {
+        "title": "FaceEase™ Ansigtsmassage-sæt – spa-følelsen hjemme i sofaen",
+        "description": "Giv dit ansigt den pause, det fortjener. FaceEase-sættet kombinerer kølende gua sha-sten og massageroller, der reducerer hævelse, fremmer blodcirkulationen og giver huden et friskt, udhvilet udtryk – på bare 5 minutter om dagen. Læg sættet i køleskabet for ekstra kølende effekt, og brug det morgen eller aften sammen med din yndlingsolie eller -serum.",
+        "usps": [
+          "Reducerer hævelse og giver friskere udseende på 5 minutter",
+          "Kølende sten – opbevar i køleskabet for spa-effekt",
+          "Fremmer blodcirkulation og afslapper ansigtsmuskler",
+          "Komplet sæt i gaveklar æske"
+        ],
+        "faq": [
+          { "q": "Hvordan bruger jeg gua sha-stenen?", "a": "Træk stenen i lange, rolige strøg fra midten af ansigtet og udad, 5-10 gange pr. område." },
+          { "q": "Skal jeg bruge olie eller serum?", "a": "Ja, et par dråber olie eller serum får stenen til at glide bedst – fx sammen med GlowPeel-serummet." },
+          { "q": "Er det egnet som gave?", "a": "Absolut – sættet leveres i en elegant æske, klar til at give væk." }
+        ]
+      }
+    }
+  ],
+  "tasks": [
+    { "id": 1, "title": "Lav TikTok-kampagner med UGC-video for de 4 testprodukter (start: GlowPeel)", "assignee": "creative", "priority": "hoej", "done": false, "createdAt": "2026-06-11T22:00:00.000Z" },
+    { "id": 2, "title": "Find leverandører med EU-lager til de 4 produkter (kortere levering = færre supportsager)", "assignee": "ejer", "priority": "hoej", "done": false, "createdAt": "2026-06-11T22:00:00.000Z" },
+    { "id": 3, "title": "Sæt MobilePay op ved checkout før første rigtige kampagne (71% af danskere brugte det ved seneste køb)", "assignee": "ejer", "priority": "normal", "done": false, "createdAt": "2026-06-11T22:00:00.000Z" }
+  ],
+  "reports": [
+    {
+      "id": 1,
+      "title": "Produkt-research & cases – juni 2026",
+      "agent": "research",
+      "at": "2026-06-11T22:00:00.000Z",
+      "content": "# Produkt-research & cases – juni 2026\n\n## Konklusion\nVi starter med 4 testprodukter i to nicher: **hudpleje/velvære** (GlowPeel Serum, FaceEase Massagesæt) og **hjem/organisering + sæson** (SpinSpice Krydderikarrusel, MandalaGlow Solcellelampe). Alle ligger i prisbåndet 169-199 DKK (~15-30 EUR), som globalt konverterer bedst, og alle har 3,7-6x markup.\n\n## Hvorfor disse kategorier\n- Wellness & personlig pleje og hjemme-organisering er 2026's stærkeste kategorier; beauty står for 42%+ af TikTok Shops GMV i flere markeder (Dropified, Accio)\n- Juni 2026-vinderlisterne fremhæver konkret: peeling-serum (81-85% bruttomargen), SpinSpice-typen, MandalaGlow-typen og FaceEase-typen (Dropified, SellTheTrend)\n- Sæsontiming: solcellelampen rider på havesæsonen i Nordeuropa netop nu\n\n## Cases & benchmarks (hvad vi styrer efter)\n- Butikker med stærke UGC-kreativer, bred targeting og min. ~350 DKK/dag i testbudget rammer 2-3x ROAS i de rette nicher (TikAdTools)\n- Typisk forløb: 7-14 dages test før vinder-vinklen findes, derefter 14-30 dage til at skalere rent (TikAdTools)\n- Video Shopping Ads konverterer ~3x bedre end standard weblinks i 2026 (Minea)\n- Topbutikker på TikTok Shop omsætter for 50-500K USD/md med content-first tilgang (Top Growth Marketing)\n\n## Danmark-specifikt\n- 71% af danskerne brugte MobilePay ved seneste onlinekøb – skal tilbydes ved checkout (Dansk Erhverv via søgning)\n- 45% følger webshops/brands på sociale medier; 8/10 af dem er blevet inspireret til køb dér – social commerce er kanalen\n- Mobile-first er et krav, ikke et valg, i 2026 (Hesehus/DI)\n\n## Beslutningsregler for testfasen\n1. Hvert produkt får 7-14 dages test med UGC-video på TikTok\n2. ROAS < 1,5 efter 14 dage → dræb produktet\n3. ROAS ≥ 2 → skaler budget +50% ad gangen\n4. Først når ét produkt er bevist: udvid med varianter/bundles (fx GlowPeel + FaceEase som sæt)"
+    }
+  ],
+  "memory": {
+    "version": 2,
+    "updatedAt": "2026-06-11T22:00:00.000Z",
+    "strategy": "Fase 1 (nu): Test 4 produkter i nicherne hudpleje/velvære og hjem/organisering – alle i prisbåndet 169-199 DKK med min. 3,7x markup. Kanal: TikTok med UGC-video-annoncer (Higgsfield), testbudget ~350 DKK/dag pr. produkt i 7-14 dage. Beslutningsregel: ROAS < 1,5 efter 14 dage = dræb; ROAS >= 2 = skaler +50% ad gangen. Checkout skal tilbyde MobilePay. Mobile-first webshop. Mål: én bevist vinder inden 30 dage, derefter bundles (GlowPeel + FaceEase) og flere kreativ-vinkler på vinderen.",
+    "lessons": [
+      { "lesson": "Prisbåndet 110-225 DKK (15-30 EUR) konverterer bedst globalt - hold testprodukter der", "category": "prissaetning", "at": "2026-06-11T22:00:00.000Z" },
+      { "lesson": "UGC-video + bred targeting + min. ~350 DKK/dag i testbudget giver 2-3x ROAS i de rette nicher; regn med 7-14 dages test foer vinklen sidder", "category": "annoncer", "at": "2026-06-11T22:00:00.000Z" },
+      { "lesson": "Video Shopping Ads konverterer ~3x bedre end standard weblinks i 2026 - prioriter video over statiske billeder", "category": "annoncer", "at": "2026-06-11T22:00:00.000Z" },
+      { "lesson": "71% af danskerne brugte MobilePay ved seneste koeb - uden MobilePay taber vi konverteringer", "category": "kunder", "at": "2026-06-11T22:00:00.000Z" },
+      { "lesson": "Wellness/personlig pleje og hjemme-organisering er 2026's staerkeste kategorier; beauty er 42%+ af TikTok Shop GMV", "category": "produkt", "at": "2026-06-11T22:00:00.000Z" }
+    ],
+    "decisions": [
+      {
+        "at": "2026-06-11T22:00:00.000Z",
+        "previous": "Ny dropshipping-fabrik. Fase 1: find 3-5 produkter med hoej margen og lav konkurrence, test dem med korte video-annoncer, og skaler det der virker. Hold ad spend lavt indtil ROAS > 2.",
+        "reason": "Produkt-research juni 2026 gennemfoert: 4 konkrete testprodukter valgt med dokumenterede benchmarks og beslutningsregler"
+      }
+    ]
+  }
+}

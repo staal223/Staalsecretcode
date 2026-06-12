@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dropshipping Agent Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⚡</span>
+      <div>
+        <h1>Dropshipping Agent Hub</h1>
+        <p class="sub">Claude driver forretningen · Higgsfield laver annoncerne</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a href="/shop" target="_blank" class="btn">🛒 Åbn butik</a>
+      <span id="status-claude" class="pill">Claude: …</span>
+      <span id="status-higgsfield" class="pill">Higgsfield: …</span>
+      <button id="btn-autopilot" class="pill pill-btn">🤖 Autopilot: …</button>
+      <button id="btn-factory" class="btn">🏭 Kør fabrikken</button>
+      <button id="btn-daily-review" class="btn btn-primary">▶ Kør daglig review</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <main class="layout">
+    <aside class="col">
+      <section class="card">
+        <h2>Agenter</h2>
+        <div id="agent-list"></div>
+      </section>
+      <section class="card">
+        <h2>🛒 Ordrer</h2>
+        <ul id="order-list" class="list list-scroll"></ul>
+      </section>
+      <section class="card">
+        <h2>Opgaver</h2>
+        <ul id="task-list" class="list"></ul>
+      </section>
+    </aside>
+
+    <section class="col col-wide">
+      <section class="card chat-card">
+        <h2>💬 Chat med forretningen</h2>
+        <div id="chat-thread" class="chat-thread"><p class="muted">Tal direkte med CEO'en – den husker samtalen og kan bruge alle værktøjer undervejs.</p></div>
+        <form id="chat-form" class="task-form">
+          <input id="chat-input" type="text" placeholder="Skriv til din forretning…" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+
+      <section class="card console-card">
+        <div class="console-head">
+          <h2 id="console-title">Konsol</h2>
+          <span id="console-status" class="pill pill-dim">klar</span>
+        </div>
+        <div id="console" class="console"><p class="muted">Vælg en agent og giv den en opgave – eller kør fabrikken/daglig review. Alt agent-arbejde streames live her.</p></div>
+        <form id="task-form" class="task-form">
+          <select id="task-agent"></select>
+          <input id="task-input" type="text" placeholder="Skriv en opgave til agenten…" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Aktivitet</h2>
+        <ul id="activity-list" class="list list-scroll"></ul>
+      </section>
+    </section>
+
+    <aside class="col">
+      <section class="card brain-card">
+        <h2>🧠 Forretningshjerne <span id="brain-version" class="pill pill-dim"></span></h2>
+        <h3>Strategi</h3>
+        <p id="brain-strategy" class="strategy"></p>
+        <h3>Erfaringer</h3>
+        <ul id="brain-lessons" class="list list-scroll"></ul>
+      </section>
+      <section class="card">
+        <h2>📊 Rapporter</h2>
+        <div id="report-list" class="list-scroll"></div>
+      </section>
+      <section class="card">
+        <h2>Produkter</h2>
+        <ul id="product-list" class="list list-scroll"></ul>
+      </section>
+      <section class="card">
+        <div class="console-head">
+          <h2>Kampagner</h2>
+          <button id="btn-refresh-creatives" class="btn btn-sm">↻ Kreativer</button>
+        </div>
+        <ul id="campaign-list" class="list list-scroll"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

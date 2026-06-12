@@ -1,0 +1,171 @@
+:root {
+  --ink: #1f2733;
+  --soft: #5d6b7c;
+  --line: #e5e9ef;
+  --bg: #fafaf7;
+  --card: #ffffff;
+  --brand: #2f7d6d;
+  --brand-dark: #25655a;
+  --accent: #e8b04b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 6vw;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.logo { font-size: 22px; font-weight: 800; color: var(--brand); text-decoration: none; letter-spacing: 0.3px; }
+.logo span { color: var(--accent); }
+nav { display: flex; gap: 18px; align-items: center; }
+.nav-link { color: var(--ink); text-decoration: none; font-size: 14.5px; font-weight: 600; }
+.nav-link:hover { color: var(--brand); }
+.cart-count {
+  background: var(--brand);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  margin-left: 2px;
+}
+
+.usp-bar {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  flex-wrap: wrap;
+  padding: 9px 4vw;
+  background: var(--brand);
+  color: #eafff9;
+  font-size: 12.5px;
+}
+
+.shop-main { flex: 1; padding: 30px 6vw 60px; width: 100%; max-width: 1080px; margin: 0 auto; }
+
+.hero { text-align: center; margin-bottom: 34px; }
+.hero h1 { font-size: clamp(26px, 4.5vw, 40px); line-height: 1.2; }
+.hero p { color: var(--soft); margin-top: 10px; font-size: 15.5px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+.product-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(31, 39, 51, 0.1); }
+.thumb {
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(135deg, #e8f3ef, #f6efdf);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.product-card .info { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.product-card .niche { color: var(--soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; }
+.product-card h3 { font-size: 15.5px; line-height: 1.35; }
+.product-card .price { margin-top: auto; font-weight: 800; color: var(--brand); font-size: 17px; }
+
+.pdp { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+@media (max-width: 760px) { .pdp { grid-template-columns: 1fr; } }
+.pdp .thumb { border-radius: 14px; border: 1px solid var(--line); }
+.pdp h1 { font-size: clamp(22px, 3.4vw, 30px); line-height: 1.25; }
+.pdp .price { font-size: 26px; font-weight: 800; color: var(--brand); margin: 12px 0 4px; }
+.pdp .price .before { color: var(--soft); text-decoration: line-through; font-size: 16px; font-weight: 500; margin-left: 8px; }
+.pdp .desc { color: var(--ink); line-height: 1.65; margin: 14px 0; font-size: 15px; white-space: pre-wrap; }
+.usps { list-style: none; margin: 14px 0; }
+.usps li { padding: 6px 0 6px 28px; position: relative; font-size: 14.5px; }
+.usps li::before { content: "✓"; position: absolute; left: 4px; color: var(--brand); font-weight: 800; }
+
+.btn-buy {
+  display: inline-block;
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+  transition: background 0.15s ease;
+}
+.btn-buy:hover { background: var(--brand-dark); }
+.stock-note { color: var(--brand); font-size: 13px; margin-top: 10px; font-weight: 600; }
+
+.faq { margin-top: 26px; }
+.faq h2 { font-size: 17px; margin-bottom: 8px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.faq p { color: var(--soft); margin-top: 8px; font-size: 14px; line-height: 1.55; }
+
+.cart-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+.cart-table td { padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.cart-table .qty { width: 56px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; text-align: center; }
+.cart-total { text-align: right; font-size: 18px; font-weight: 800; margin-bottom: 22px; }
+.link-remove { color: #c0564f; cursor: pointer; font-size: 12.5px; background: none; border: none; }
+
+.checkout { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; max-width: 560px; }
+.checkout h2 { font-size: 18px; margin-bottom: 14px; }
+.checkout label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; }
+.checkout input, .checkout select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 14.5px;
+  background: #fff;
+}
+.pay-options { display: flex; gap: 10px; margin-top: 6px; }
+.pay-option {
+  flex: 1;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+  background: #fff;
+}
+.pay-option.selected { border-color: var(--brand); color: var(--brand); background: #f1faf7; }
+.test-note { font-size: 12px; color: var(--soft); margin-top: 12px; }
+
+.confirmation { text-align: center; padding: 60px 20px; }
+.confirmation .check { font-size: 60px; }
+.confirmation h1 { margin: 14px 0 8px; }
+.confirmation p { color: var(--soft); }
+
+.empty { text-align: center; color: var(--soft); padding: 60px 20px; font-size: 15px; }
+.back-link { display: inline-block; margin-bottom: 18px; color: var(--brand); text-decoration: none; font-weight: 600; font-size: 14px; }
+
+.shop-footer { background: var(--ink); color: #cfd6df; text-align: center; padding: 26px 6vw; font-size: 14px; }
+.shop-footer .fine { font-size: 12px; margin-top: 6px; color: #8c97a5; }
