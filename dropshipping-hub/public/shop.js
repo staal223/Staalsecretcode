@@ -168,7 +168,9 @@ function renderCart() {
       return;
     }
     saveCart({});
-    location.hash = `#/tak/${data.order_id}`;
+    // Med Stripe sendes kunden til betalingssiden; ellers direkte til kvittering
+    if (data.url) location.href = data.url;
+    else location.hash = `#/tak/${data.order_id}`;
   });
 }
 

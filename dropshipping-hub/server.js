@@ -4,6 +4,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import Stripe from "stripe";
 import { getState, save, logActivity, nextId } from "./src/store.js";
 import { AGENTS } from "./src/agents.js";
 import { runAgent } from "./src/orchestrator.js";
@@ -12,8 +13,57 @@ import { higgsfieldMode } from "./src/higgsfield.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+
+// Rigtige betalinger via Stripe naar STRIPE_SECRET_KEY er sat - ellers testtilstand
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
+
+// Goer en betalt/bekraeftet ordre faerdig: KPI'er, fulfilment-opgave og aktivitet
+function finalizeOrder(order) {
+  const s = getState();
+  const cogs = order.items.reduce((sum, i) => {
+    const p = s.products.find((x) => x.id === i.product_id);
+    return sum + (p?.supplier_price ?? 0) * i.qty;
+  }, 0);
+  order.status = "ny";
+  order.paid_at = new Date().toISOString();
+  s.kpis.revenue += order.total;
+  s.kpis.orders += 1;
+  s.kpis.profit += order.total - cogs;
+  s.tasks.push({
+    id: nextId(s.tasks),
+    title: `Fulfil ordre #${order.id}: ${order.items.map((i) => `${i.qty}x ${i.name}`).join(", ")} til ${order.customer.name}`,
+    assignee: "ejer",
+    priority: "hoej",
+    done: false,
+    createdAt: order.paid_at,
+  });
+  save();
+  logActivity("shop", `Ordre #${order.id} betalt: ${order.total} DKK fra ${order.customer.name}${order.test_mode ? " (test)" : ""}`);
+}
+
+// Stripe-webhook skal have raa body til signatur-tjek - registreres FOER express.json()
+app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), (req, res) => {
+  if (!stripe) return res.status(503).json({ error: "Stripe er ikke konfigureret" });
+  let event;
+  try {
+    event = process.env.STRIPE_WEBHOOK_SECRET
+      ? stripe.webhooks.constructEvent(req.body, req.headers["stripe-signature"], process.env.STRIPE_WEBHOOK_SECRET)
+      : JSON.parse(req.body);
+  } catch (err) {
+    return res.status(400).send(`Webhook-fejl: ${err.message}`);
+  }
+  if (event.type === "checkout.session.completed") {
+    const s = getState();
+    const order = s.orders.find((o) => o.id === Number(event.data.object.metadata?.order_id));
+    if (order && order.status === "afventer") finalizeOrder(order);
+  }
+  res.json({ received: true });
+});
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
 const DAILY_REVIEW_TASK =
   "Koer den daglige review: gennemgaa KPI'er, produkter, kampagner og aabne opgaver. " +
@@ -184,8 +234,9 @@ app.get("/api/shop/products", (_req, res) => {
   res.json(published);
 });
 
-// Checkout: opret ordre, opdater KPI'er og laeg en fulfilment-opgave til ejeren
-app.post("/api/orders", (req, res) => {
+// Checkout: opret ordre. Med Stripe: betalingsside + webhook-bekraeftelse.
+// Uden Stripe: testtilstand hvor ordren bekraeftes med det samme.
+app.post("/api/orders", async (req, res) => {
   const s = getState();
   const { items, customer, payment_method } = req.body || {};
   if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: "Kurven er tom" });
@@ -195,14 +246,12 @@ app.post("/api/orders", (req, res) => {
 
   const orderItems = [];
   let total = 0;
-  let cogs = 0;
   for (const item of items) {
     const p = s.products.find((x) => x.id === item.product_id && x.page && x.status !== "killed");
     if (!p) return res.status(400).json({ error: `Produkt ${item.product_id} kan ikke koebes` });
     const qty = Math.max(1, Math.min(20, parseInt(item.qty, 10) || 1));
     orderItems.push({ product_id: p.id, name: p.name, qty, price: p.sale_price });
     total += p.sale_price * qty;
-    cogs += p.supplier_price * qty;
   }
 
   const order = {
@@ -211,25 +260,45 @@ app.post("/api/orders", (req, res) => {
     total,
     customer: { name: customer.name, email: customer.email, address: customer.address },
     payment_method: payment_method === "mobilepay" ? "mobilepay" : "kort",
-    status: "ny",
-    test_mode: true,
+    status: "afventer",
+    test_mode: !stripe,
     at: new Date().toISOString(),
   };
   s.orders.push(order);
-  s.kpis.revenue += total;
-  s.kpis.orders += 1;
-  s.kpis.profit += total - cogs;
-  s.tasks.push({
-    id: nextId(s.tasks),
-    title: `Fulfil ordre #${order.id}: ${orderItems.map((i) => `${i.qty}x ${i.name}`).join(", ")} til ${customer.name}`,
-    assignee: "ejer",
-    priority: "hoej",
-    done: false,
-    createdAt: order.at,
-  });
   save();
-  logActivity("shop", `Ny ordre #${order.id}: ${total} DKK fra ${customer.name} (${order.payment_method}, test)`);
-  res.json({ ok: true, order_id: order.id, total });
+
+  if (!stripe) {
+    finalizeOrder(order);
+    return res.json({ ok: true, order_id: order.id, total, test_mode: true });
+  }
+
+  try {
+    const baseUrl = process.env.PUBLIC_URL || `${req.protocol}://${req.get("host")}`;
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      line_items: orderItems.map((i) => ({
+        price_data: {
+          currency: "dkk",
+          product_data: { name: i.name },
+          unit_amount: i.price * 100,
+        },
+        quantity: i.qty,
+      })),
+      customer_email: order.customer.email,
+      metadata: { order_id: String(order.id) },
+      success_url: `${baseUrl}/shop#/tak/${order.id}`,
+      cancel_url: `${baseUrl}/shop#/kurv`,
+    });
+    order.stripe_session = session.id;
+    save();
+    logActivity("shop", `Betaling startet for ordre #${order.id}: ${total} DKK fra ${customer.name}`);
+    return res.json({ ok: true, order_id: order.id, total, url: session.url });
+  } catch (err) {
+    order.status = "refunderet";
+    order.note = `Stripe-fejl: ${String(err.message || err)}`;
+    save();
+    return res.status(502).json({ error: `Betaling kunne ikke startes: ${String(err.message || err)}` });
+  }
 });
 
 // Poll ventende Higgsfield-jobs og gem faerdige media-URL'er
@@ -268,5 +337,8 @@ setInterval(async () => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Dropshipping Agent Hub koerer paa http://localhost:${PORT}`);
-  console.log(`Claude: ${process.env.ANTHROPIC_API_KEY ? "konfigureret" : "MANGLER (saet ANTHROPIC_API_KEY)"} | Higgsfield: ${higgsfieldMode()}`);
+  console.log(
+    `Claude: ${process.env.ANTHROPIC_API_KEY ? "konfigureret" : "MANGLER (saet ANTHROPIC_API_KEY)"} | ` +
+      `Higgsfield: ${higgsfieldMode()} | Stripe: ${stripe ? "live" : "testtilstand"}`
+  );
 });

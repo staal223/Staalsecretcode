@@ -1,0 +1,30 @@
+# Render blueprint: deploy hele hub'en med ét klik fra dette repo.
+# Render -> New -> Blueprint -> peg paa repoet, og udfyld de hemmelige noegler.
+services:
+  - type: web
+    name: dropshipping-hub
+    runtime: node
+    rootDir: dropshipping-hub
+    plan: starter
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    disk:
+      name: forretningsdata
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: HIGGSFIELD_API_KEY
+        sync: false
+      - key: HIGGSFIELD_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

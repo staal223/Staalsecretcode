@@ -66,6 +66,39 @@ npm start              # åbn http://localhost:3000
 - **`ANTHROPIC_API_KEY`** er krævet — det er hjernen i alt.
 - **Higgsfield** er valgfri: uden nøgler kører kreativ-generering i *simuleret tilstand* (prompts og kampagner gemmes stadig, så du kan se hele flowet). Hent nøgler på [platform.higgsfield.ai](https://platform.higgsfield.ai) og justér evt. endpoints i `src/higgsfield.js`, hvis Higgsfields API har ændret sig.
 
+## 🚀 Sæt alt op (produktion)
+
+Alt er forberedt — du skal kun indsætte nøgler og klikke deploy. Tjekliste:
+
+### 1. Stripe (rigtige betalinger)
+1. Opret konto på [stripe.com](https://stripe.com) og hent din **Secret key** under *Developers → API keys* (start med testnøglen `sk_test_...`)
+2. Sæt `STRIPE_SECRET_KEY` i miljøet — checkout sender nu kunden til Stripes betalingsside, og ordren bekræftes først når betalingen er gennemført
+3. Tilføj en webhook under *Developers → Webhooks*: endpoint `https://<dit-domæne>/api/stripe/webhook`, event **`checkout.session.completed`** — og sæt signing-hemmeligheden som `STRIPE_WEBHOOK_SECRET`
+4. Aktivér **MobilePay** under *Settings → Payment methods* (kræver DKK og dansk virksomhed) — så vises den automatisk på betalingssiden
+5. Skift til live-nøgler (`sk_live_...`) når du har testet med kort `4242 4242 4242 4242`
+
+Uden Stripe-nøgler kører butikken videre i testtilstand (ordrer bekræftes med det samme, ingen penge trækkes).
+
+### 2. Deploy på Render (anbefalet, ét klik)
+1. Gå til [render.com](https://render.com) → **New → Blueprint** → vælg dette GitHub-repo (`render.yaml` i roden gør resten)
+2. Udfyld de hemmelige miljøvariabler: `ANTHROPIC_API_KEY`, evt. Higgsfield- og Stripe-nøgler, og `PUBLIC_URL` (din Render-URL, fx `https://dropshipping-hub.onrender.com`)
+3. Den persistente disk på `/data` er sat op i blueprintet, så forretningshjernen overlever redeploys
+
+Alternativ: **Railway** ([railway.app](https://railway.app) → New Project → Deploy from GitHub, sæt *Root Directory* til `dropshipping-hub`, tilføj en Volume på `/data` og sæt `DATA_DIR=/data`) — eller egen server med `Dockerfile`:
+
+```bash
+docker build -t dropshipping-hub dropshipping-hub/
+docker run -p 3000:3000 --env-file dropshipping-hub/.env -v hubdata:/data -e DATA_DIR=/data dropshipping-hub
+```
+
+### 3. Domæne
+Tilføj dit eget domæne under Render → *Settings → Custom Domains* (eller hos Railway), peg DNS'en derhen, og opdatér `PUBLIC_URL` + Stripe-webhookens URL til det nye domæne.
+
+### 4. Tænd for maskinen
+1. Åbn dashboardet på dit domæne → slå **🤖 Autopilot** til (daglig CEO-review kører nu selv)
+2. Kør **🏭 fabrikken** eller bed kreativ-agenten lave kampagner for de 4 seed-produkter
+3. Butikken er live på `<dit-domæne>/shop`
+
 ## Prøv det
 
 1. Vælg **🔎 Produkt Research** og skriv: *"Find 3 trending produkter til hjemmetræning med god margen"*

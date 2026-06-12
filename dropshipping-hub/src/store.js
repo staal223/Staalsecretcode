@@ -5,10 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
+const APP_DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
+// I produktion kan DATA_DIR pege paa en persistent disk (fx /data paa Render),
+// saa forretningshjernen overlever redeploys. Seed-filen ligger altid i repoet.
+const DATA_DIR = process.env.DATA_DIR || APP_DATA_DIR;
 const STORE_FILE = path.join(DATA_DIR, "store.json");
-
-const SEED_FILE = path.join(DATA_DIR, "seed.json");
+const SEED_FILE = path.join(APP_DATA_DIR, "seed.json");
 
 const defaultState = () => ({
   kpis: { revenue: 0, orders: 0, profit: 0, adSpend: 0 },
