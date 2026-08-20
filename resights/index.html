@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resights – Danmarks ejendomsdata samlet ét sted</title>
+<meta name="description" content="Simpel version af Resights: søg i ejendomme, ejere og handler på tværs af Danmark.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#/" aria-label="Resights forside">
+    <span class="logo-mark"></span>
+    <span class="logo-text">resights</span>
+  </a>
+  <nav class="topnav">
+    <a href="#/search">Søg</a>
+    <a href="#/market">Marked</a>
+    <a href="#/pricing">Priser</a>
+  </nav>
+  <div class="topbar-actions">
+    <a class="btn btn-ghost" href="#/search">Log ind</a>
+    <a class="btn btn-primary" href="#/search">Prøv gratis</a>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <span class="logo-text small">resights</span>
+      <p class="muted">Simpel demo-version. Data er fiktive eksempeldata.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h4>Produkt</h4>
+        <a href="#/search">Ejendomssøgning</a>
+        <a href="#/market">Markedsdata</a>
+        <a href="#/pricing">Priser</a>
+      </div>
+      <div>
+        <h4>Datakilder</h4>
+        <a href="#/">BBR</a>
+        <a href="#/">Tingbogen</a>
+        <a href="#/">Ejendomsvurderinger</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
